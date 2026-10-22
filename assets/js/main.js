@@ -193,15 +193,21 @@
     if (e.target.closest('[data-close-sheet]')) closeSheet();
   });
 
-  /* ---------------- 管理工作（增删作品） ---------------- */
+  /* ---------------- 管理工作（增删改作品） ---------------- */
   var mgr = $('#mgr');
   var mgrList = $('#mgrList');
+  var mgrForm = $('#mgrForm');
+  var mgrFormTitle = $('#mgrFormTitle');
+  var mgrSubmit = $('#mgrSubmit');
+  var mgrCancel = $('#mgrCancelEdit');
+  var editingId = null;
 
   function renderMgr() {
     mgrList.innerHTML = works.map(function (w) {
-      return '<div class="mgr-item">' +
+      return '<div class="mgr-item' + (w.id === editingId ? ' is-editing' : '') + '">' +
         '<span class="swatch" style="background:' + (COVER_COLORS[w.cover] || COVER_COLORS['cover-a']) + '"></span>' +
         '<span class="t"><b>' + esc(w.title) + '</b><span>' + esc(w.tag || '') + ' · ' + esc(w.period || '') + '</span></span>' +
+        '<button class="mgr-edit" type="button" data-edit="' + esc(w.id) + '">修改</button>' +
         '<button class="mgr-del" type="button" data-del="' + esc(w.id) + '">删除</button>' +
         '</div>';
     }).join('') || '<p class="mgr-tip">还没有作品，用下面的表单加一个。</p>';
@@ -210,10 +216,51 @@
   function openMgr() { mgr.hidden = false; renderMgr(); }
   function closeMgr() { mgr.hidden = true; }
 
+  /* 进入 / 退出「修改」状态 */
+  function startEdit(w) {
+    editingId = w.id;
+    var f = mgrForm.elements;
+    f.title.value = w.title || '';
+    f.tagKey.value = w.tagKey || 'content';
+    f.period.value = w.period || '';
+    f.subtitle.value = w.subtitle || '';
+    f.role.value = w.role || '';
+    f.summary.value = w.summary || '';
+    f.metrics.value = (w.metrics || []).map(function (m) { return m.v + ' | ' + m.l; }).join('\n');
+    f.detail.value = w.detail || '';
+    f.process.value = (w.process || []).join('\n');
+    f.cover.value = w.cover || '';
+
+    mgrFormTitle.textContent = '✎ 正在修改：' + w.title;
+    mgrSubmit.textContent = '保存修改';
+    mgrCancel.hidden = false;
+    renderMgr();
+    mgr.scrollTo({ top: mgrForm.offsetTop - 20, behavior: 'smooth' });
+    mgrForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    f.title.focus({ preventScroll: true });
+  }
+
+  function endEdit() {
+    editingId = null;
+    mgrForm.reset();
+    mgrFormTitle.textContent = '＋ 新增一个作品';
+    mgrSubmit.textContent = '加入作品';
+    mgrCancel.hidden = true;
+    renderMgr();
+  }
+
   $('#mgrFab').addEventListener('click', function () { mgr.hidden ? openMgr() : closeMgr(); });
   $$('[data-close-mgr]').forEach(function (b) { b.addEventListener('click', closeMgr); });
+  mgrCancel.addEventListener('click', function () { endEdit(); toast('已退出修改'); });
 
   mgr.addEventListener('click', function (e) {
+    var editBtn = e.target.closest('[data-edit]');
+    if (editBtn) {
+      var target = works.filter(function (x) { return x.id === editBtn.dataset.edit; })[0];
+      if (target) startEdit(target);
+      return;
+    }
+
     var del = e.target.closest('[data-del]');
     if (!del) return;
     var id = del.dataset.del;
@@ -221,14 +268,14 @@
     if (!w) return;
     if (!confirm('删除「' + w.title + '」？\n（只影响本机浏览器，点「恢复默认」可以还原）')) return;
     works = works.filter(function (x) { return x.id !== id; });
+    if (editingId === id) endEdit();
     save(); renderWorks(); renderMgr(); toast('已删除，可在「恢复默认」还原');
   });
 
-  /* 新增作品表单 */
-  var form = $('#mgrForm');
-  form.addEventListener('submit', function (e) {
+  /* 新增 / 保存修改 */
+  mgrForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = form.elements;
+    var f = mgrForm.elements;
     var title = (f.title.value || '').trim();
     if (!title) return;
 
@@ -236,22 +283,31 @@
     var coverMap = { content: 'cover-a', community: 'cover-b', project: 'cover-c', data: 'cover-e' };
     var tagKey = f.tagKey.value;
 
-    var metrics = (f.metrics.value || '').split(',').map(function (s) {
-      var p = s.split(':');
-      return p[0] && p[0].trim() ? { v: p[0].trim(), l: (p[1] || '').trim() || '结果' } : null;
-    }).filter(Boolean);
+    /* 数据按行解析：「0 → 1,000 | 粉丝增长」，避免数字里的逗号被当成分隔符 */
+    var metrics = (f.metrics.value || '').split('\n').map(function (line) {
+      line = line.trim().replace(/^[-•·]\s*/, '');
+      if (!line) return null;
+      var cut = line.lastIndexOf('|');
+      if (cut < 0) cut = line.lastIndexOf('｜');
+      if (cut < 0) cut = line.lastIndexOf('：');
+      if (cut < 0) cut = line.lastIndexOf(':');
+      if (cut < 0) return { v: line, l: '结果' };
+      var v = line.slice(0, cut).trim();
+      var l = line.slice(cut + 1).trim();
+      return v ? { v: v, l: l || '结果' } : null;
+    }).filter(Boolean).slice(0, 3);
 
     var process = (f.process.value || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
 
     var item = {
-      id: 'w-' + Date.now(),
+      id: editingId || ('w-' + Date.now()),
       tag: tagMap[tagKey],
       tagKey: tagKey,
       title: title,
       subtitle: (f.subtitle.value || '').trim(),
       period: (f.period.value || '').trim(),
       role: (f.role.value || '').trim(),
-      cover: coverMap[tagKey] || 'cover-a',
+      cover: f.cover.value || coverMap[tagKey] || 'cover-a',
       summary: (f.summary.value || '').trim(),
       metrics: metrics,
       detail: (f.detail.value || '').trim(),
@@ -259,17 +315,24 @@
       link: ''
     };
 
-    works.unshift(item);
+    if (editingId) {
+      works = works.map(function (x) { return x.id === editingId ? item : x; });
+    } else {
+      works.unshift(item);
+    }
     save();
+
     currentFilter = 'all';
     $$('.tab').forEach(function (b) {
       var on = b.dataset.filter === 'all';
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    renderWorks(); renderMgr();
-    form.reset();
-    toast('已加入作品，记得导出 JSON 保存');
+
+    var wasEditing = !!editingId;
+    endEdit();
+    renderWorks();
+    toast(wasEditing ? '修改已保存，记得导出 JSON' : '已加入作品，记得导出 JSON 保存');
   });
 
   /* 导出 */
@@ -283,7 +346,8 @@
     if (!confirm('恢复成简历里的默认 5 个作品？本机新增的内容会被清掉。')) return;
     works = JSON.parse(JSON.stringify(DEFAULT_WORKS));
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-    renderWorks(); renderMgr();
+    endEdit();
+    renderWorks();
     toast('已恢复默认作品');
   });
 
@@ -428,10 +492,11 @@
   renderWorks();
   renderMgr();
 
-  /* 深链：?work=作品id 直接打开详情，?manage=1 打开管理面板 */
+  /* 深链：?work=作品id 直接打开详情，?manage=1 打开管理面板，?clean=1 隐藏编辑入口 */
   try {
     var qs = new URLSearchParams(location.search);
     if (qs.get('manage') === '1') openMgr();
+    if (qs.get('clean') === '1') $('#mgrFab').hidden = true;
     var deep = qs.get('work');
     if (deep) {
       var hit = works.filter(function (x) { return x.id === deep; })[0];

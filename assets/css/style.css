@@ -736,6 +736,8 @@ img,svg{display:block;max-width:100%;}
   width:7px;height:7px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 0 0 var(--accent-soft);animation:pulse 2.6s infinite;
 }
+.mgr-fab svg{width:13px;height:13px;opacity:.7;}
+.mgr-fab:hover svg{opacity:1;}
 
 .mgr{
   position:fixed;top:0;right:0;bottom:0;z-index:350;
@@ -767,11 +769,17 @@ img,svg{display:block;max-width:100%;}
 .mgr-item .t{flex:1;min-width:0;}
 .mgr-item .t b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mgr-item .t span{font-size:9.5px;color:var(--faint);font-family:var(--fm);letter-spacing:.08em;}
-.mgr-del{
+.mgr-edit,.mgr-del{
   font-size:11px;color:var(--muted);border:1px solid var(--line);
-  padding:4px 9px;border-radius:var(--r-pill);transition:all .2s;
+  padding:4px 9px;border-radius:var(--r-pill);transition:all .2s;flex-shrink:0;
 }
+.mgr-edit:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
 .mgr-del:hover{background:#C4381E;color:#fff;border-color:#C4381E;}
+.mgr-item.is-editing{
+  background:var(--accent-soft);border-bottom-color:transparent;
+  border-radius:var(--r-s);padding-left:8px;padding-right:8px;margin:0 -8px;
+}
+.mgr-item.is-editing .t b{color:var(--accent);}
 
 .mgr-form{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:10px;}
 .mgr-sub{font-size:9.5px;letter-spacing:.18em;color:var(--accent);}

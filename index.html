@@ -324,16 +324,17 @@
 </div>
 
 <!-- ================= MANAGER DRAWER ================= -->
-<button class="mgr-fab" id="mgrFab" type="button" aria-label="管理工作（增删作品）">
+<button class="mgr-fab" id="mgrFab" type="button" aria-label="添加或修改作品">
   <span class="mgr-fab-dot"></span>
-  <span>管理工作</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>
+  <span>添加 / 修改作品</span>
 </button>
 
 <aside class="mgr" id="mgr" aria-label="作品管理" hidden>
   <div class="mgr-head">
     <div>
       <p class="mono">WORK MANAGER</p>
-      <h3>增删作品</h3>
+      <h3>作品增删改</h3>
     </div>
     <button class="mgr-x" type="button" data-close-mgr aria-label="关闭">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -341,14 +342,14 @@
   </div>
 
   <p class="mgr-tip">
-    在这里增删的作品会保存在本机浏览器里，随时可以看到效果。
+    点任意作品右侧的「修改」可以直接编辑它。改完的作品存在本机浏览器里，
     想永久生效，点「导出 JSON」把结果粘回 <code>assets/js/data.js</code>。
   </p>
 
   <div class="mgr-list" id="mgrList"></div>
 
   <form class="mgr-form" id="mgrForm" autocomplete="off">
-    <p class="mgr-sub mono">＋ 新增一个作品</p>
+    <p class="mgr-sub mono" id="mgrFormTitle">＋ 新增一个作品</p>
     <label>标题 <input name="title" required placeholder="例如：某品牌小红书代运营"></label>
     <div class="mgr-2col">
       <label>分类
@@ -364,15 +365,26 @@
     <label>一句话副标题 <input name="subtitle" placeholder="用一句最有说服力的事实"></label>
     <label>角色 <input name="role" placeholder="负责什么"></label>
     <label>卡片描述 <textarea name="summary" rows="2" placeholder="两行以内，说清楚做了什么、结果如何"></textarea></label>
-    <label>三个数据（用逗号分隔，值:标签）
-      <input name="metrics" placeholder="0→1000:粉丝增长, 30:天, 100+:元变现">
+    <label>三个数据（每行一条，格式：数值 | 标签）
+      <textarea name="metrics" rows="3" placeholder="0 → 1,000 | 粉丝增长&#10;30 | 天更新&#10;100+ | 元变现"></textarea>
     </label>
     <label>详情 <textarea name="detail" rows="3" placeholder="背景、难点、你的判断"></textarea></label>
     <label>过程要点（每行一条）
       <textarea name="process" rows="3" placeholder="赛道调研：……&#10;内容生产：……"></textarea>
     </label>
+    <label>封面图形
+      <select name="cover">
+        <option value="">跟着分类自动选</option>
+        <option value="cover-a">A · 柱状增长（陶土橙）</option>
+        <option value="cover-b">B · 关系网（米白）</option>
+        <option value="cover-c">C · 靶心箭头（墨绿）</option>
+        <option value="cover-d">D · 对话引号（深棕）</option>
+        <option value="cover-e">E · 表格网格（青绿）</option>
+      </select>
+    </label>
     <div class="mgr-form-actions">
-      <button class="btn-primary sm" type="submit">加入作品</button>
+      <button class="btn-primary sm" type="submit" id="mgrSubmit">加入作品</button>
+      <button class="btn-ghost sm" type="button" id="mgrCancelEdit" hidden>取消修改</button>
       <button class="btn-ghost sm" type="reset">清空</button>
     </div>
   </form>

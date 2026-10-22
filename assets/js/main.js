@@ -24,7 +24,14 @@
     }
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(works)); } catch (e) { /* 隐私模式下降级为内存态 */ }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(works));
+      return true;
+    } catch (e) {
+      /* 隐私模式 / 存储写满：降级为内存态，并明确告诉用户 */
+      toast('本地存储放不下了（图片比较多），先点「导出 JSON」保存一份');
+      return false;
+    }
   }
 
   /* ---------------- 封面图案 ---------------- */
@@ -89,6 +96,14 @@
   }
   function motif(key) { return MOTIFS[key] || MOTIFS['cover-a']; }
 
+  /* 封面内容：有图用图，没图用几何图形 */
+  function coverInner(w) {
+    if (w.image) {
+      return '<img class="cover-img" src="' + esc(w.image) + '" alt="' + esc(w.title || '') + ' 封面">';
+    }
+    return '<div class="cover-motif">' + motif(w.cover) + '</div>';
+  }
+
   /* ---------------- 渲染作品卡片 ---------------- */
   var grid = $('#workGrid');
   var emptyEl = $('#workEmpty');
@@ -102,8 +117,8 @@
       }).join('');
       return '' +
         '<button class="work-card" type="button" data-id="' + esc(w.id) + '" style="animation-delay:' + (i * 55) + 'ms" aria-label="查看作品：' + esc(w.title) + '">' +
-          '<div class="work-cover ' + esc(w.cover || 'cover-a') + '">' +
-            '<div class="cover-motif">' + motif(w.cover) + '</div>' +
+          '<div class="work-cover ' + esc(w.cover || 'cover-a') + (w.image ? ' has-img' : '') + '">' +
+            coverInner(w) +
             '<span class="work-tag">' + esc(w.tag || '') + '</span>' +
             '<span class="work-period">' + esc(w.period || '') + '</span>' +
           '</div>' +
@@ -156,8 +171,8 @@
     var process = (w.process || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
 
     sheetContent.innerHTML = '' +
-      '<div class="dt-hero ' + esc(w.cover || 'cover-a') + '">' +
-        '<div class="cover-motif">' + motif(w.cover) + '</div>' +
+      '<div class="dt-hero ' + esc(w.cover || 'cover-a') + (w.image ? ' has-img' : '') + '">' +
+        coverInner(w) +
       '</div>' +
       '<div class="dt-body">' +
         '<div class="dt-tagline">' +
@@ -201,6 +216,65 @@
   var mgrSubmit = $('#mgrSubmit');
   var mgrCancel = $('#mgrCancelEdit');
   var editingId = null;
+  var pendingImage = '';        /* 表单里待保存的封面图（dataURL） */
+  var imgInput = $('#mgrImg');
+  var imgWrap = $('#mgrImgWrap');
+  var imgPreview = $('#mgrImgPreview');
+
+  function setPreview(src) {
+    pendingImage = src || '';
+    if (pendingImage) {
+      imgPreview.src = pendingImage;
+      imgWrap.hidden = false;
+    } else {
+      imgPreview.removeAttribute('src');
+      imgWrap.hidden = true;
+    }
+  }
+
+  /* 图片压缩：最长边 1000px，JPEG 0.8，避免把几 MB 的原图塞进 data.js */
+  function readImage(file, done) {
+    if (!file || !/^image\//.test(file.type)) { done(''); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1000;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        done(cv.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { done(''); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { done(''); };
+    reader.readAsDataURL(file);
+  }
+
+  imgInput.addEventListener('change', function () {
+    var file = imgInput.files && imgInput.files[0];
+    if (!file) return;
+    toast('正在压缩图片…');
+    readImage(file, function (src) {
+      if (!src) { toast('这张图片读不出来，换一张试试'); return; }
+      setPreview(src);
+      var kb = Math.round(src.length / 1024);
+      toast('封面已就绪（' + kb + 'KB）');
+    });
+  });
+
+  $('#mgrImgClear').addEventListener('click', function () {
+    imgInput.value = '';
+    setPreview('');
+    toast('已移除封面图');
+  });
 
   function renderMgr() {
     mgrList.innerHTML = works.map(function (w) {
@@ -230,6 +304,8 @@
     f.detail.value = w.detail || '';
     f.process.value = (w.process || []).join('\n');
     f.cover.value = w.cover || '';
+    imgInput.value = '';
+    setPreview(w.image || '');
 
     mgrFormTitle.textContent = '✎ 正在修改：' + w.title;
     mgrSubmit.textContent = '保存修改';
@@ -243,6 +319,8 @@
   function endEdit() {
     editingId = null;
     mgrForm.reset();
+    imgInput.value = '';
+    setPreview('');
     mgrFormTitle.textContent = '＋ 新增一个作品';
     mgrSubmit.textContent = '加入作品';
     mgrCancel.hidden = true;
@@ -314,6 +392,7 @@
       process: process,
       link: ''
     };
+    if (pendingImage) item.image = pendingImage;
 
     if (editingId) {
       works = works.map(function (x) { return x.id === editingId ? item : x; });
@@ -338,7 +417,13 @@
   /* 导出 */
   $('#mgrExport').addEventListener('click', function () {
     var json = JSON.stringify(works, null, 2);
-    copy(json, 'JSON 已复制，粘贴到 assets/js/data.js 的 const WORK_DATA = [...] 里即可永久保存');
+    var kb = Math.round(json.length / 1024);
+    var withImg = works.some(function (w) { return !!w.image; });
+    if (withImg) {
+      copy(json, '已复制 ' + kb + 'KB（含封面图）。粘到 data.js 的 WORK_DATA 即可，文件变大是正常的');
+    } else {
+      copy(json, 'JSON 已复制，粘贴到 assets/js/data.js 的 const WORK_DATA = [...] 里即可永久保存');
+    }
   });
 
   /* 恢复默认 */

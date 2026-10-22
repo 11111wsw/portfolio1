@@ -23,7 +23,8 @@ assets/resume.pdf       简历下载
 | `tag` / `tagKey` | 显示名 / 分类键（content、community、project、data） |
 | `title` / `subtitle` | 标题 / 一句话副标题 |
 | `period` / `role` | 时间 / 承担的角色 |
-| `cover` | 封面图形，可选 cover-a 到 cover-e |
+| `cover` | 封面图形，可选 cover-a 到 cover-e（没有图片时使用） |
+| `image` | 可选，封面图。页面内上传会自动压缩成 base64 存进来，也可以填 `assets/covers/xxx.jpg` 这种路径 |
 | `summary` | 卡片上的两行描述 |
 | `metrics` | 数据，形如 `[{v:"0→1000", l:"粉丝"}]`，最多显示 3 个 |
 | `detail` | 详情里的背景与判断 |

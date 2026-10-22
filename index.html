@@ -372,7 +372,7 @@
     <label>过程要点（每行一条）
       <textarea name="process" rows="3" placeholder="赛道调研：……&#10;内容生产：……"></textarea>
     </label>
-    <label>封面图形
+    <label>封面图形（没有图片时使用）
       <select name="cover">
         <option value="">跟着分类自动选</option>
         <option value="cover-a">A · 柱状增长（陶土橙）</option>
@@ -382,6 +382,13 @@
         <option value="cover-e">E · 表格网格（青绿）</option>
       </select>
     </label>
+    <label>封面图（可选，自动压缩到 1000px）
+      <input type="file" name="image" id="mgrImg" accept="image/*">
+    </label>
+    <div class="mgr-imgwrap" id="mgrImgWrap" hidden>
+      <img id="mgrImgPreview" alt="封面预览">
+      <button class="mgr-imgclear" type="button" id="mgrImgClear">移除图片</button>
+    </div>
     <div class="mgr-form-actions">
       <button class="btn-primary sm" type="submit" id="mgrSubmit">加入作品</button>
       <button class="btn-ghost sm" type="button" id="mgrCancelEdit" hidden>取消修改</button>

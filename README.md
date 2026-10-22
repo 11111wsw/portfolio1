@@ -1,0 +1,45 @@
+# 王森山 · 个人作品集
+
+运营方向（内容运营 / 社群运营 / 用户增长 / 数据整理）的个人作品集网站。
+纯静态，无构建步骤，无依赖。
+
+## 结构
+
+```
+index.html              页面结构与文案
+assets/css/style.css    设计系统（含深色主题、响应式断点）
+assets/js/data.js       ← 作品数据，唯一数据源
+assets/js/main.js       交互逻辑
+assets/resume.pdf       简历下载
+```
+
+## 增删作品
+
+优先改 `assets/js/data.js` 里的 `WORK_DATA` 数组，一个对象就是一个作品：
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 唯一标识，页面地址 `?work=<id>` 可直接打开详情 |
+| `tag` / `tagKey` | 显示名 / 分类键（content、community、project、data） |
+| `title` / `subtitle` | 标题 / 一句话副标题 |
+| `period` / `role` | 时间 / 承担的角色 |
+| `cover` | 封面图形，可选 cover-a 到 cover-e |
+| `summary` | 卡片上的两行描述 |
+| `metrics` | 数据，形如 `[{v:"0→1000", l:"粉丝"}]`，最多显示 3 个 |
+| `detail` | 详情里的背景与判断 |
+| `process` | 详情里的过程要点，字符串数组，一行一条 |
+
+也可以直接点页面右下角「管理工作」增删，改完点「导出 JSON」把结果贴回 `data.js` 永久保存。
+
+## 本地预览
+
+直接双击 `index.html`；或在目录内起一个静态服务：
+
+```bash
+python -m http.server 8000
+```
+
+## 部署
+
+托管在 GitHub Pages，`main` 分支根目录，推上去即可访问
+`https://<用户名>.github.io/<仓库名>/`。

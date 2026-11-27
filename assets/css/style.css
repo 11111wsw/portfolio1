@@ -242,19 +242,6 @@ html[data-theme="dark"] .icon-btn .i-sun { display: block; }
 .meta-row:first-of-type { border-top: 0; }
 .meta-row .mk { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
 .meta-row .mv { color: var(--ink); line-height: 1.6; }
-.skills { margin-top: 56px; }
-.skills-head {
-  font-size: 11px; letter-spacing: .16em; color: var(--ink-3);
-  padding-bottom: 14px; border-bottom: 1px solid var(--line);
-}
-.chips { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
-.chip {
-  padding: 7px 15px; border-radius: 999px; font-size: 13.5px;
-  border: 1px solid var(--line-2); color: var(--ink-2); background: var(--card);
-  transition: color .2s, border-color .2s, transform .2s;
-}
-.chip:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
-
 /* ---------- 02 作品 ---------- */
 .work { padding: 110px 24px 0; max-width: var(--max); margin: 0 auto; }
 .work-tabs { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }

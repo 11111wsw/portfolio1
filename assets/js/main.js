@@ -357,8 +357,8 @@
     var title = (f.title.value || '').trim();
     if (!title) return;
 
-    var tagMap = { intern: '实习经历', venture: '创业项目', content: '内容运营', community: '社群运营' };
-    var coverMap = { intern: 'cover-a', venture: 'cover-c', content: 'cover-e', community: 'cover-b' };
+    var tagMap = { intern: '实习经历', venture: '创业项目', project: '项目经历', content: '内容运营', community: '社群运营' };
+    var coverMap = { intern: 'cover-a', venture: 'cover-c', project: 'cover-d', content: 'cover-e', community: 'cover-b' };
     var tagKey = f.tagKey.value;
 
     /* 数据按行解析：「0 → 1,000 | 粉丝增长」，避免数字里的逗号被当成分隔符 */

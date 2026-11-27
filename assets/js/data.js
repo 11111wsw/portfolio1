@@ -7,6 +7,7 @@
  *   3) tagKey 决定它出现在哪个筛选分类下：
  *        intern    实习经历
  *        venture   创业项目
+ *        project   项目经历
  *        content   内容运营
  *        community 社群运营
  *   4) cover 是封面样式（cover-a ~ cover-e），没有图片时使用

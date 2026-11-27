@@ -314,6 +314,48 @@ html[data-theme="dark"] .work-tag { background: rgba(33, 29, 24, .92); color: #F
 .work-empty { margin-top: 36px; padding: 48px; text-align: center; border: 1px dashed var(--line-2); border-radius: 18px; color: var(--ink-2); }
 .work-empty .mono { color: var(--ink-3); letter-spacing: .14em; margin-bottom: 6px; }
 
+/* ---------- 04 海外社媒 ---------- */
+.social { padding-top: 110px; }
+.social .section-title { margin-bottom: 12px; }
+.soc-tabs {
+  margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px;
+}
+.stab {
+  font-family: var(--mono); font-size: 13px; letter-spacing: .06em;
+  padding: 9px 20px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-2); color: var(--ink-2); background: var(--card);
+  transition: color .2s, border-color .2s, background .2s;
+}
+.stab:hover { color: var(--accent); border-color: var(--accent); }
+.stab.is-active {
+  background: var(--accent); border-color: var(--accent);
+  color: #FFF6EC;
+}
+.soc-panels { margin-top: 28px; position: relative; }
+.soc-panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 34px 34px 26px;
+}
+.soc-panel[hidden] { display: none !important; }
+.soc-arena {
+  font-size: 26px; color: var(--accent); margin-bottom: 22px;
+  padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.soc-row {
+  display: grid; grid-template-columns: 88px 1fr; gap: 18px;
+  padding: 16px 0; border-bottom: 1px dashed var(--line);
+  align-items: baseline;
+}
+.soc-row:last-child { border-bottom: 0; }
+.soc-k { color: var(--ink-3); font-size: 12px; letter-spacing: .16em; padding-top: 3px; }
+.soc-v p { color: var(--ink-2); font-size: 15px; line-height: 1.85; }
+.soc-v b { color: var(--ink); font-weight: 600; }
+.soc-row.soc-no .soc-v p { color: var(--ink-3); }
+@media (max-width: 640px) {
+  .soc-panel { padding: 26px 22px 18px; }
+  .soc-row { grid-template-columns: 1fr; gap: 6px; }
+}
+
 /* ---------- 03 方法 ---------- */
 .process { padding-top: 110px; }
 .process .section-title { margin-bottom: 12px; }
@@ -341,7 +383,7 @@ html[data-theme="dark"] .work-tag { background: rgba(33, 29, 24, .92); color: #F
   background: var(--bg); border: 1px solid var(--line); color: var(--ink-3);
 }
 
-/* ---------- 04 联系 ---------- */
+/* ---------- 05 联系 ---------- */
 .footer { margin-top: 120px; background: var(--paper); border-top: 1px solid var(--line); }
 .footer .section { padding-top: 80px; padding-bottom: 40px; }
 .footer-title {

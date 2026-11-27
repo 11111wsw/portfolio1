@@ -164,6 +164,21 @@
     });
   });
 
+  /* ---------------- 海外社媒标签切换 ---------------- */
+  $$('.stab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('is-active')) return;
+      $$('.stab').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
+      $$('.soc-panel').forEach(function (p) {
+        var on = p.dataset.socPanel === btn.dataset.soc;
+        p.hidden = !on;
+        p.classList.toggle('is-active', on);
+      });
+    });
+  });
+
   /* ---------------- 详情 ---------------- */
   var sheet = $('#sheet');
   var sheetContent = $('#sheetContent');
@@ -545,7 +560,7 @@
 
   /* 当前分区高亮 */
   var navLinks = $$('.nav-links a');
-  var sectionIds = ['about', 'work', 'process', 'contact'];
+  var sectionIds = ['about', 'work', 'process', 'social', 'contact'];
   var secIO = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;

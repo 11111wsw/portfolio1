@@ -357,8 +357,8 @@
     var title = (f.title.value || '').trim();
     if (!title) return;
 
-    var tagMap = { content: '内容运营', community: '社群运营', project: '项目执行', data: '数据整理' };
-    var coverMap = { content: 'cover-a', community: 'cover-b', project: 'cover-c', data: 'cover-e' };
+    var tagMap = { intern: '实习经历', venture: '创业项目', content: '内容运营', community: '社群运营' };
+    var coverMap = { intern: 'cover-a', venture: 'cover-c', content: 'cover-e', community: 'cover-b' };
     var tagKey = f.tagKey.value;
 
     /* 数据按行解析：「0 → 1,000 | 粉丝增长」，避免数字里的逗号被当成分隔符 */
@@ -428,7 +428,7 @@
 
   /* 恢复默认 */
   $('#mgrReset').addEventListener('click', function () {
-    if (!confirm('恢复成简历里的默认 5 个作品？本机新增的内容会被清掉。')) return;
+    if (!confirm('恢复成 data.js 里的默认 4 个作品？本机新增的内容会被清掉。')) return;
     works = JSON.parse(JSON.stringify(DEFAULT_WORKS));
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     endEdit();

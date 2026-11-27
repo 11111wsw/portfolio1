@@ -212,7 +212,7 @@ html[data-theme="dark"] .icon-btn .i-sun { display: block; }
 
 /* ---------- 01 关于 ---------- */
 .about { padding-top: 90px; }
-.about-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: start; }
+.about-grid { display: grid; grid-template-columns: 1fr; gap: 48px; align-items: start; }
 .about-statement {
   font-size: clamp(20px, 2.6vw, 26px); line-height: 1.5; font-weight: 700;
 }
@@ -221,7 +221,7 @@ html[data-theme="dark"] .icon-btn .i-sun { display: block; }
   background: linear-gradient(transparent 68%, var(--accent-soft) 0);
   padding: 0 2px;
 }
-.about-body { margin-top: 18px; color: var(--ink-2); font-size: 15.5px; max-width: 480px; }
+.about-body { margin-top: 18px; color: var(--ink-2); font-size: 15.5px; max-width: 640px; }
 .about-quote {
   margin-top: 26px; padding-left: 18px; border-left: 3px solid var(--accent);
   font-size: 19px; font-weight: 600; color: var(--ink);

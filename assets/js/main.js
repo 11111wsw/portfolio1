@@ -111,6 +111,12 @@
 
   function renderWorks() {
     var list = currentFilter === 'all' ? works : works.filter(function (w) { return w.tagKey === currentFilter; });
+    /* 「全部作品」视图下，项目经历（project）排在最后，其余保持原顺序 */
+    if (currentFilter === 'all') {
+      list = list.slice().sort(function (a, b) {
+        return (a.tagKey === 'project' ? 1 : 0) - (b.tagKey === 'project' ? 1 : 0);
+      });
+    }
     grid.innerHTML = list.map(function (w, i) {
       var metrics = (w.metrics || []).slice(0, 3).map(function (m) {
         return '<span><b>' + esc(m.v) + '</b> · ' + esc(m.l) + '</span>';
